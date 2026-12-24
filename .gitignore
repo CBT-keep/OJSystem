@@ -1,0 +1,22 @@
+# macOS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.qoder/
+
+# Java / Maven
+target/
+*.class
+
+# Python 脚本缓存
+__pycache__/
+*.py[cod]
+
+# 本地环境变量与密钥（绝不入库）
+.env
+.env.*
+!.env.example
+
+# 本地构建产物（Skill 分发包可用 package.py 重新生成）
+dist/
