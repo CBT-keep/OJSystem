@@ -3,7 +3,10 @@
 .idea/
 *.iml
 .vscode/
-.qoder/
+.qoder/*
+!.qoder/skills/
+!.qoder/skills/manage-oj-docs/
+!.qoder/skills/manage-oj-docs/**
 
 # Java / Maven
 target/
