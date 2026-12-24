@@ -6,8 +6,8 @@
 
 ```text
 .
-├── AGENTS.md / CLAUDE.md              # 跨智能体通用入口（任何 AI 打开仓库先看这里）
-├── .qoder/skills/manage-oj-docs/      # 文档维护与导览 Skill（厂商中立，Git 跟踪）
+├── AGENTS.md / CLAUDE.md              # 智能体阅读入口（CLAUDE.md 引用 AGENTS.md）
+├── .qoder/skills/manage-oj-docs/      # 文档维护 Skill（随 Git 管理）
 ├── TECH_STACK.md                      # 整体技术选型（JDK 21、Spring Boot 3、阿里云 OSS 等）
 ├── docs/                              # 项目文档
 │   ├── INDEX.md                       # 文档索引，先看这里
@@ -28,49 +28,50 @@
 - 确认首期功能边界：[docs/requirements/phase-1.md](docs/requirements/phase-1.md)
 - 查看当前开发进度和下一步：[docs/progress/roadmap.md](docs/progress/roadmap.md)
 
-## 用智能体理解项目与参与开发（跨工具）
+## 使用智能体辅助开发
 
-本项目的文档规则与导览封装在标准 **Agent Skills** 目录 `manage-oj-docs/`（`SKILL.md` + 纯 Python 脚本 + Markdown 模板，不依赖特定厂商 API）。存放路径 `.qoder/skills/` 只是为了让 Qoder 自动加载，**Claude Code、Codex、Cursor、GitHub Copilot、Gemini CLI 等同样可用**。
+文档维护规则放在 `manage-oj-docs` Skill 中（`SKILL.md`、Python 脚本和 Markdown 模板）。仓库把它放在 `.qoder/skills/` 下供 Qoder 自动加载，其他工具也可以按下面的方式使用。
 
-### 方式 1：直接 clone 仓库（推荐，零配置跨工具）
+### 克隆仓库后使用
 
-- 任何智能体打开仓库后读取根目录 [AGENTS.md](AGENTS.md)（Claude Code 会通过 [CLAUDE.md](CLAUDE.md) 自动导入它），按其中的导览顺序读取 `docs/` 即可准确理解项目结构与接口/表设计。
-- 在 Qoder 中：`.qoder/skills/manage-oj-docs/` 会被自动加载为项目级 Skill，可显式输入 `/manage-oj-docs` 或说“介绍一下项目架构 / 改一下提交接口并同步文档”。
-- 在其他支持 Agent Skills 的工具中，若希望它出现在 Skill 列表里，把整个 `.qoder/skills/manage-oj-docs/` 文件夹复制到对应工具的项目级目录即可（**不要**在仓库里维护多份拷贝）：
+- 智能体阅读根目录 [AGENTS.md](AGENTS.md)，按其中的顺序查阅 `docs/` 即可了解项目结构与接口、表设计；Claude Code 会通过 [CLAUDE.md](CLAUDE.md) 引入该文件。
+- 在 Qoder 中会自动加载 `.qoder/skills/manage-oj-docs/`，也可输入 `/manage-oj-docs` 显式触发。
+- 其他支持 Agent Skills 的工具如需自动识别，可以把 `.qoder/skills/manage-oj-docs/` 文件夹复制到对应工具的项目级目录。仓库内只保留这一份源码，不要维护多份拷贝：
 
-| 智能体工具 | 项目级 skills 目录（把 `manage-oj-docs` 文件夹拷到其下） |
+| 智能体工具 | 项目级 skills 目录 |
 |---|---|
 | Codex / Cursor / Gemini CLI / GitHub Copilot | `.agents/skills/` |
 | Claude Code | `.claude/skills/` |
-| Qoder | `.qoder/skills/`（本仓库已内置，无需复制） |
+| Qoder | `.qoder/skills/`（仓库已内置，无需复制） |
 
-### 方式 2：只拿 Skill 安装包（GitHub Releases 下载 `.skill`，适合 Qoder）
+### 导入安装包（GitHub Releases）
 
-1. 从 Releases 下载 `manage-oj-docs-<version>.skill`（本质是 ZIP），可用同页的 `SHA256SUMS.txt` 校验完整性：`shasum -a 256 -c SHA256SUMS.txt`（Linux 用 `sha256sum -c`）。
-2. 在 Qoder 桌面端 **设置 → Skills（技能）** 面板点击「上传 Skill」（或拖入面板）选择该 `.skill`；也可让 Qoder Agent 调用 `qoder-settings` 的 `install_extension`（参数 `{"source":"local","kind":"skill","filePath":"/绝对路径/manage-oj-docs-x.y.z.skill"}`）。同名已存在时安装器默认拒绝覆盖，确认升级后再显式指定 `"overwrite": true`。
-3. 安装到本机用户目录（如 `~/.qoder-cn/skills/manage-oj-docs/`）后，**新开一个会话**生效。
-4. 非 Qoder 工具拿到 `.skill` 后，把它当普通 ZIP 解压出 `manage-oj-docs/` 内容，放进上表对应目录（或直接让 Agent 阅读解压后的 `SKILL.md`）即可使用。
-5. 单独使用 Skill 时：
-   - **只想了解设计**：让 Agent 直接读 Skill 内 `assets/baseline/` 快照（只读，不污染当前目录）。
-   - **要补齐当前工作区缺失的 `docs/` 和 `TECH_STACK.md`**：显式运行 `python3 <Skill目录>/scripts/check_docs.py --root <项目根>` 或初始化脚本：
-     ```bash
-     # 默认只补齐缺失文件，绝不覆盖已有文件
-     python3 <Skill目录>/scripts/bootstrap_docs.py --root /path/to/OJ
-     # 自检文档链接、状态枚举、INDEX 登记
-     python3 <Skill目录>/scripts/check_docs.py --root /path/to/OJ
-     ```
-     `--overwrite` 会覆盖同名已有文档，属危险操作，需先备份或提交后再显式使用。
+1. 从 Releases 下载 `manage-oj-docs-<version>.skill`（ZIP 格式）、`.zip` 副本和 `SHA256SUMS.txt`，运行 `shasum -a 256 -c SHA256SUMS.txt`（Linux 用 `sha256sum -c`）校验文件完整性。
+2. 在 Qoder 桌面端的“设置 → Skills（技能）”面板点击「上传 Skill」（或拖入面板）选择 `.skill` 文件。同名 Skill 已存在时安装器会拒绝覆盖，确认升级后再覆盖安装。
+3. 安装到用户级目录（如 `~/.qoder-cn/skills/manage-oj-docs/`）后，新开会话即可使用。
+4. 非 Qoder 工具可将 `.skill` 或 `.zip` 解压，把里面的文件放进 `manage-oj-docs/` 文件夹并复制到上表目录，或者直接让智能体阅读解压后的 `SKILL.md`。
+5. 在只有 Skill、没有项目 `docs/` 的目录下：
+   - 只查看设计文档时，直接阅读 Skill 内的 `assets/baseline/` 快照，不写入当前目录。
+   - 需要补齐缺失的 `docs/` 和 `TECH_STACK.md` 时，运行下面的脚本（默认跳过已有文件）：
 
-## 维护者：修改 Skill 后如何发新版
+```bash
+# 补齐缺失文件（加 --overwrite 会覆盖同名文件，需先备份）
+python3 <Skill目录>/scripts/bootstrap_docs.py --root /path/to/OJ
 
-`dist/` 是本地构建产物，已被 `.gitignore` 忽略，**不提交进 main 分支**；Git 中只保存唯一的 Skill 源码 `.qoder/skills/manage-oj-docs/`。发新版分发包步骤：
+# 检查文档相对链接、状态枚举和 INDEX 登记
+python3 <Skill目录>/scripts/check_docs.py --root /path/to/OJ
+```
 
-1. 修改 `.qoder/skills/manage-oj-docs/` 下的规则/模板/脚本，并递增 `SKILL.md` frontmatter 中的 `version`。
-2. 同步更新 `docs/` 相关文档与 `docs/CHANGELOG.md`。
-3. 在项目根目录运行打包脚本（会先跑仓库自检，生成压缩包并在临时目录解包验证：非软链、无 `.DS_Store`、根含 `SKILL.md`、解包后自检通过、bootstrap 非覆盖初始化正常）：
+## 更新 Skill 与发布安装包
+
+`dist/` 是本地构建目录，已被 `.gitignore` 忽略，不提交到 `main`；Git 中只保存 `.qoder/skills/manage-oj-docs/` 这一份源码。发新版步骤：
+
+1. 修改 `.qoder/skills/manage-oj-docs/` 下的文件，并递增 `SKILL.md` frontmatter 中的 `version`。
+2. 如有文档规则或范围变更，同步更新 `docs/` 与 `docs/CHANGELOG.md`。
+3. 在项目根目录运行打包脚本。脚本会先检查文档链接与状态，生成压缩包后在临时目录解包，验证目录结构、bootstrap 初始化及非覆盖逻辑：
 
 ```bash
 python3 .qoder/skills/manage-oj-docs/scripts/package.py
 ```
 
-4. 把生成的 `dist/manage-oj-docs-<version>.skill`（不必传 `.zip` 副本）和 `dist/SHA256SUMS.txt` 上传到 GitHub Releases，同时提交推送 Skill 源码与文档改动。
+4. 提交并推送 Skill 源码改动；在 GitHub Releases 新建以 `manage-oj-docs-v<version>` 命名的标签发布 Release，上传 `dist/manage-oj-docs-<version>.skill`、`.zip` 和 `dist/SHA256SUMS.txt` 三个文件。
