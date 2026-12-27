@@ -54,4 +54,5 @@
 
 | 日期 | 执行环境 | 命令/范围 | 结果摘要 | 备注 |
 |---|---|---|---|---|
+| 2026-12-27 | macOS arm64 + Docker Desktop 29.9.3（Compose 5.8.0） | `docker compose -f docker-compose.dev.yml up -d` 后检查 `docker compose ps`；`docker build -t oj-judge-runtime:1.0.0 docker/judge-runtime` 并在容器内实测三语言编译运行 | MySQL 8.4.13、Redis 7.4（AOF，`PONG`）、RabbitMQ 3.13-management（管理页 HTTP 200）均 healthy；镜像内 g++ 13.3.0 / javac 21.0.13.1 / Python 3.12.3 编译运行样例输出正确，`judge` 用户 UID/GID 10001 已创建 | 本机为 macOS arm64，`linux/amd64` 模拟构建因 QEMU 下 apt 安装超时（DeadlineExceeded）未完成；原生 Linux x86_64 构建与实测留待 M4-7 |
 | （待代码阶段填写） | — | — | 尚未开始执行代码测试 | 当前仅完成首期文档编写 |

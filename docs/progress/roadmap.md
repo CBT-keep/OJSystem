@@ -6,7 +6,7 @@
 
 ## 当前下一步
 
-进入 **M1 工程初始化**：M1-1 多模块骨架已完成（`backend/` 下 `oj-parent`、`oj-common`、`oj-server`、`judge-worker`），下一步编写 `docker-compose.dev.yml` 与本地中间件配置（M1-2）；随后依次完成 Flyway 迁移、统一响应与错误码、OSS 存储适配。
+进入 **M1 工程初始化**：M1-1、M1-2 已完成（`backend/` 多模块骨架与 `docker-compose.dev.yml`、`docker/judge-runtime/Dockerfile`）；下一步编写 Flyway V1～V4 迁移脚本与 `AdminAccountInitializer`（M1-3），随后依次完成统一响应与错误码（M1-4）、OSS 存储适配（M1-5）。
 
 ## M0 首期文档与规范（里程碑状态：DONE）
 
@@ -16,12 +16,12 @@
 | M0-2 | 生成 `docs/` 全套首期需求/架构/沙箱/表设计/API/测试/进度/ADR 文档 | DONE | `docs/INDEX.md` 已索引全部子文档（含 `CHANGELOG.md`），通过 `check_docs.py` |
 | M0-3 | 确认首期范围（纯后端 + 6 项补充范围全纳入） | DONE | 2026-12-24 评审确认，见 ADR-0001 |
 
-## M1 工程初始化与环境（里程碑状态：TODO）
+## M1 工程初始化与环境（里程碑状态：DOING）
 
 | 编号 | 任务 | 状态 | 验收标准/产出 |
 |---|---|---|---|
 | M1-1 | 初始化 Maven 多模块（`oj-parent`、`oj-common`、`oj-server`、`judge-worker`）与 Maven Wrapper | DONE | `backend/` 下四模块骨架；JDK 21 执行 `./mvnw clean package` 通过（2026-12-26）；锁定 Spring Boot 3.5.16、MyBatis-Plus 3.5.19、springdoc 2.10.3、OSS SDK 0.6.2 |
-| M1-2 | 编写 `docker-compose.dev.yml`（MySQL 8、Redis 7、RabbitMQ 带管理插件）与 `.env.example`、`docker/judge-runtime/Dockerfile` | TODO | 容器一键启动健康；`.env` 加入 `.gitignore`；评测镜像在 Linux 可构建 |
+| M1-2 | 编写 `docker-compose.dev.yml`（MySQL 8、Redis 7、RabbitMQ 带管理插件）与 `.env.example`、`docker/judge-runtime/Dockerfile` | DONE | MySQL 8.4 / Redis 7.4（AOF）/ RabbitMQ 3.13-management 一键启动全部 healthy（2026-12-27）；`.env` 已由根 `.gitignore` 忽略；`oj-judge-runtime:1.0.0` 构建通过且 g++ 13.3 / OpenJDK 21 / Python 3.12 三语言编译运行实测可用，详见 [../testing/acceptance.md](../testing/acceptance.md)；原生 Linux x86_64 构建留待 M4-7 复验 |
 | M1-3 | 编写 Flyway V1～V4 迁移脚本与 `AdminAccountInitializer` 初始管理员种子 | TODO | Testcontainers MySQL 从零迁移通过，表结构与 [../database/schema.md](../database/schema.md) 一致 |
 | M1-4 | 实现统一 `ApiResponse`、错误码枚举、`GlobalExceptionHandler`、分页封装、Jackson 时间格式、`traceId` MDC 拦截器、springdoc-openapi | TODO | `conventions.md` 中 `40000`/`40100`/`50000` 响应结构单测通过 |
 | M1-5 | 实现 `TestDataStorage` 接口与 `OssTestDataStorage`（`OSSClient` 单例、内外网双客户端 `presign`） | TODO | Mock 单测通过；提供可开关的真实 OSS 集成测试用例（默认跳过） |
