@@ -6,7 +6,7 @@
 
 ## 当前下一步
 
-进入 **M1 工程初始化**：创建 Maven 多模块骨架、本地 `docker-compose.dev.yml`、Flyway V1～V4 迁移与 OSS 存储适配配置；随后在 M2 完成登录与最小用户管理。
+进入 **M1 工程初始化**：M1-1 多模块骨架已完成（`backend/` 下 `oj-parent`、`oj-common`、`oj-server`、`judge-worker`），下一步编写 `docker-compose.dev.yml` 与本地中间件配置（M1-2）；随后依次完成 Flyway 迁移、统一响应与错误码、OSS 存储适配。
 
 ## M0 首期文档与规范（里程碑状态：DONE）
 
@@ -20,7 +20,7 @@
 
 | 编号 | 任务 | 状态 | 验收标准/产出 |
 |---|---|---|---|
-| M1-1 | 初始化 Maven 多模块（`oj-parent`、`oj-common`、`oj-server`、`judge-worker`）与 Maven Wrapper | TODO | JDK 21 下 `./mvnw clean package` 可编译空骨架；依赖版本按 `TECH_STACK.md` 锁定（含 OSS SDK `0.6.2`） |
+| M1-1 | 初始化 Maven 多模块（`oj-parent`、`oj-common`、`oj-server`、`judge-worker`）与 Maven Wrapper | DONE | `backend/` 下四模块骨架；JDK 21 执行 `./mvnw clean package` 通过（2026-12-26）；锁定 Spring Boot 3.5.16、MyBatis-Plus 3.5.19、springdoc 2.10.3、OSS SDK 0.6.2 |
 | M1-2 | 编写 `docker-compose.dev.yml`（MySQL 8、Redis 7、RabbitMQ 带管理插件）与 `.env.example`、`docker/judge-runtime/Dockerfile` | TODO | 容器一键启动健康；`.env` 加入 `.gitignore`；评测镜像在 Linux 可构建 |
 | M1-3 | 编写 Flyway V1～V4 迁移脚本与 `AdminAccountInitializer` 初始管理员种子 | TODO | Testcontainers MySQL 从零迁移通过，表结构与 [../database/schema.md](../database/schema.md) 一致 |
 | M1-4 | 实现统一 `ApiResponse`、错误码枚举、`GlobalExceptionHandler`、分页封装、Jackson 时间格式、`traceId` MDC 拦截器、springdoc-openapi | TODO | `conventions.md` 中 `40000`/`40100`/`50000` 响应结构单测通过 |

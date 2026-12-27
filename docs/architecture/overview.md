@@ -4,7 +4,7 @@
 
 ## 1. Maven 多模块结构
 
-根工程 `oj-parent`（`packaging=pom`，统一管理 JDK 21、Spring Boot 3.x、依赖版本与编码 UTF-8）。
+根工程 `oj-parent`（`packaging=pom`，统一管理 JDK 21、Spring Boot 3.x、依赖版本与编码 UTF-8），位于仓库 `backend/` 目录，即 `backend/pom.xml`；子模块为 `backend/oj-common`、`backend/oj-server`、`backend/judge-worker`，Maven Wrapper（`./mvnw`）命令均在 `backend/` 下执行。
 
 | 模块 | 职责 | 允许依赖 | 明确不放什么 |
 |---|---|---|---|
