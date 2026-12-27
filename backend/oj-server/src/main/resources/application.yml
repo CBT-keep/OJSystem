@@ -1,6 +1,12 @@
 spring:
   application:
     name: oj-server
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:oj}?characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:oj}
+    password: ${MYSQL_PASSWORD:}
+  flyway:
+    locations: classpath:db/migration
 
 server:
   port: 8080
