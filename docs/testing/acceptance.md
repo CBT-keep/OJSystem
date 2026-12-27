@@ -1,6 +1,6 @@
 # 测试策略与验收清单
 
-- 当前执行情况：M1-3 数据库迁移与初始管理员种子测试已执行通过（2026-12-27）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
+- 当前执行情况：M1-3 数据库迁移与初始管理员种子、M1-4 统一响应与异常处理单测已执行通过（2026-12-27）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
 - 关联文档：[requirements/phase-1.md](../requirements/phase-1.md)、各模块 API 契约（[conventions.md](../api/conventions.md)、[auth.md](../api/auth.md)、[users.md](../api/users.md)、[problems.md](../api/problems.md)、[testdata.md](../api/testdata.md)、[submissions.md](../api/submissions.md)）
 
 ## 1. 测试分层与环境约定
@@ -54,6 +54,7 @@
 
 | 日期 | 执行环境 | 命令/范围 | 结果摘要 | 备注 |
 |---|---|---|---|---|
+| 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M1-4 新增单测 + 既有测试） | 共 19 个测试通过：`GlobalExceptionHandlerTest` 8 个覆盖 `40000`（字段错误数组、分页 page/size 越界与非数字参数）、`40100`、业务异常自定义消息与 `50000`（响应不含内部细节）；`TraceIdFilterTest` 2 个、`JacksonConfigTest` 1 个（`yyyy-MM-dd HH:mm:ss`）、`WebConfigTest` 1 个（移除 XML 转换器）；其余 7 个为 M1-3 迁移与初始管理员测试 | 接口响应默认因 swagger 间接引入 `jackson-dataformat-xml` 会协商成 XML，已用 `WebConfig` 移除 XML 转换器统一 JSON |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（Testcontainers `mysql:8.4`） | `SchemaMigrationIntegrationTest`（4 个）与 `AdminAccountInitializerIntegrationTest`（3 个）共 7 个测试全部通过：V1～V4 从零迁移成功，6 张表字段顺序/关键类型/索引与 [../database/schema.md](../database/schema.md) 一致；初始管理员 BCrypt 入库、`password_reset_required=1`、`ADMIN_INIT` 审计落库、重复启动幂等、未设置密码时生成高熵随机密码并在日志仅打印一次 | 本机默认 `java` 为 17，需设置 `JAVA_HOME` 指向 JDK 21 再运行 Maven；另以 `.env` 环境变量启动 `oj-server` 连接 `docker-compose.dev.yml` 的 MySQL 验证通过（V1～V4 迁移、admin 与 ADMIN_INIT 审计落库） |
 | 2026-12-27 | macOS arm64 + Docker Desktop 29.9.3（Compose 5.8.0） | `docker compose -f docker-compose.dev.yml up -d` 后检查 `docker compose ps`；`docker build -t oj-judge-runtime:1.0.0 docker/judge-runtime` 并在容器内实测三语言编译运行 | MySQL 8.4.13、Redis 7.4（AOF，`PONG`）、RabbitMQ 3.13-management（管理页 HTTP 200）均 healthy；镜像内 g++ 13.3.0 / javac 21.0.13.1 / Python 3.12.3 编译运行样例输出正确，`judge` 用户 UID/GID 10001 已创建 | 本机为 macOS arm64，`linux/amd64` 模拟构建因 QEMU 下 apt 安装超时（DeadlineExceeded）未完成；原生 Linux x86_64 构建与实测留待 M4-7 |
 | （待代码阶段填写） | — | — | 尚未开始执行代码测试 | 当前仅完成首期文档编写 |

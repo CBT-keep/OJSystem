@@ -7,6 +7,13 @@ spring:
     password: ${MYSQL_PASSWORD:}
   flyway:
     locations: classpath:db/migration
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
 
 server:
   port: 8080
+
+logging:
+  pattern:
+    level: "%5p [%X{traceId:-}]"
