@@ -6,7 +6,7 @@
 
 ## 当前下一步
 
-进入 **M1 工程初始化**：M1-1～M1-4 已完成（多模块骨架、本地中间件、Flyway 迁移与初始管理员、统一响应/错误码/异常/分页/Jackson/TraceId/OpenAPI 基础设施）；下一步实现 `TestDataStorage` 与 `OssTestDataStorage`（M1-5），随后进入 M2 登录链路。
+进入 **M1 工程初始化**：M1-1～M1-5 已完成（多模块骨架、本地中间件、Flyway 迁移与初始管理员、统一响应/错误码/异常/分页/Jackson/TraceId/OpenAPI、OSS 存储适配）；下一步进入 M2 登录链路与最小用户管理（M2-1）。
 
 ## M0 首期文档与规范（里程碑状态：DONE）
 
@@ -24,7 +24,7 @@
 | M1-2 | 编写 `docker-compose.dev.yml`（MySQL 8、Redis 7、RabbitMQ 带管理插件）与 `.env.example`、`docker/judge-runtime/Dockerfile` | DONE | MySQL 8.4 / Redis 7.4（AOF）/ RabbitMQ 3.13-management 一键启动全部 healthy（2026-12-27）；`.env` 已由根 `.gitignore` 忽略；`oj-judge-runtime:1.0.0` 构建通过且 g++ 13.3 / OpenJDK 21 / Python 3.12 三语言编译运行实测可用，详见 [../testing/acceptance.md](../testing/acceptance.md)；原生 Linux x86_64 构建留待 M4-7 复验 |
 | M1-3 | 编写 Flyway V1～V4 迁移脚本与 `AdminAccountInitializer` 初始管理员种子 | DONE | `oj-server/src/main/resources/db/migration/` 下 V1～V4 建成 6 张表；`AdminAccountInitializer` 实现初始管理员 BCrypt 入库、强制改密、`ADMIN_INIT` 审计与未设密码时随机生成并仅打印一次；Testcontainers MySQL 8.4 测试 7 个通过（2026-12-27），覆盖从零迁移与字段/类型/索引核对，详见 [../testing/acceptance.md](../testing/acceptance.md) |
 | M1-4 | 实现统一 `ApiResponse`、错误码枚举、`GlobalExceptionHandler`、分页封装、Jackson 时间格式、`traceId` MDC 拦截器、springdoc-openapi | DONE | `common` 下 `ApiResponse`/`ErrorCode`/`BizException`/`GlobalExceptionHandler`/`PageQuery`/`PageResult`/`TraceIdFilter` 与 `config` 下 `JacksonConfig`/`OpenApiConfig`/`WebConfig`（移除 XML 转换器，接口统一 JSON）；`40000`/`40100`/`50000`、分页校验、TraceId、时间格式单测通过，`oj-server` 共 19 个测试通过（2026-12-27），详见 [../testing/acceptance.md](../testing/acceptance.md) |
-| M1-5 | 实现 `TestDataStorage` 接口与 `OssTestDataStorage`（`OSSClient` 单例、内外网双客户端 `presign`） | TODO | Mock 单测通过；提供可开关的真实 OSS 集成测试用例（默认跳过） |
+| M1-5 | 实现 `TestDataStorage` 接口与 `OssTestDataStorage`（`OSSClient` 单例、内外网双客户端 `presign`） | DONE | `storage` 下 `TestDataStorage` 与 `OssTestDataStorage`、`config` 下 `OssProperties`/`OssConfig`（`internalOssClient` 与按自定义域名条件创建的 `publicPresignClient`，`region` 为空时不装配）；Mock 单测 6 个通过（2026-12-27），覆盖上传参数、失败包装 50000、内网/公网预签名客户端选择、默认 TTL 与缺失公网配置报错；真实 OSS 集成测试 `OssTestDataStorageIT` 已提供并默认跳过，待配置真实凭证后实跑 |
 
 ## M2 登录链路与最小用户管理（里程碑状态：TODO）
 

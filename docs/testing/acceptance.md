@@ -1,6 +1,6 @@
 # 测试策略与验收清单
 
-- 当前执行情况：M1-3 数据库迁移与初始管理员种子、M1-4 统一响应与异常处理单测已执行通过（2026-12-27）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
+- 当前执行情况：M1-3 数据库迁移与初始管理员种子、M1-4 统一响应与异常处理单测、M1-5 OSS 存储适配 Mock 单测已执行通过（2026-12-27）；真实 OSS 集成测试 `OssTestDataStorageIT` 已提供但默认跳过（待配置真实凭证）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
 - 关联文档：[requirements/phase-1.md](../requirements/phase-1.md)、各模块 API 契约（[conventions.md](../api/conventions.md)、[auth.md](../api/auth.md)、[users.md](../api/users.md)、[problems.md](../api/problems.md)、[testdata.md](../api/testdata.md)、[submissions.md](../api/submissions.md)）
 
 ## 1. 测试分层与环境约定
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 单元测试 | JUnit 5、Mockito、Spring Boot Test（`@WebMvcTest`） | 密码/限流/轮换逻辑、角色与归属校验、ZIP 安全解压边界、统一异常映射、Worker 输出比较器与状态汇总 | `./mvnw test` |
 | 集成测试（中间件真实容器） | Testcontainers（`mysql:8.4` 固定小版本、`redis:7`、固定 RabbitMQ 3.13 镜像）+ Spring Boot Test | Flyway V1～V4 从零迁移、登录/Refresh 并发轮换与重放吊销、提交落库 + MQ 收发 + 手动 Ack/DLQ、结果幂等与迟到忽略、卡死巡检任务 | `./mvnw -pl oj-server test` |
-| OSS 存储测试 | 业务单测 Mock `TestDataStorage`；真实 OSS 测试用独立 Profile 或 `@EnabledIfEnvironmentVariable("OSS_IT_ENABLED")` 开启 | PutObject + 内网/自定义域名 `presignGet` 下载并比对 SHA-256；错误凭证/过期 URL 拒绝；测试用独立 `oj-testdata-dev` Bucket + 运行唯一前缀隔离并在测后尽力清理 | `./mvnw -pl oj-server test -Dgroups=oss-it`（需先配环境变量凭证） |
+| OSS 存储测试 | 业务单测 Mock `TestDataStorage`；真实 OSS 测试用独立 Profile 或 `@EnabledIfEnvironmentVariable("OSS_IT_ENABLED")` 开启 | PutObject + 内网/自定义域名 `presignGet` 下载并比对 SHA-256；错误凭证/过期 URL 拒绝；测试用独立 `oj-testdata-dev` Bucket + 运行唯一前缀隔离并在测后尽力清理 | `OSS_IT_ENABLED=true ./mvnw -pl oj-server -am test -Dtest=OssTestDataStorageIT -Dsurefire.failIfNoSpecifiedTests=false`（需先配环境变量凭证） |
 | 沙箱安全与判题实测 | 原生 Linux x86_64（Ubuntu 24.04）+ rootless Docker + 固定镜像 `oj-judge-runtime:1.0.0` | 三语言 `AC/WA/TLE/MLE/RE/CE`、墙钟强杀、恶意代码资源隔离、容器残留清理、测试包 SHA-256 缓存命中不重复下载 | Worker 集成测试标签 `sandbox-it`，在 Linux 评测机手动触发 |
 | 端到端接口联调（无前端） | IntelliJ HTTP Client（`.http` 文件）或 `curl` 脚本 + Swagger UI | 跨角色完整业务流程（见第 3 节场景） | 按 `oj-server/src/test/http/` 下编号顺序执行 |
 
@@ -54,6 +54,7 @@
 
 | 日期 | 执行环境 | 命令/范围 | 结果摘要 | 备注 |
 |---|---|---|---|---|
+| 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M1-5 OSS 存储适配） | 共 26 个测试：25 通过、1 跳过。`OssTestDataStorageTest` 6 个通过：`put` 走内网客户端且 bucket/key/contentType/contentLength 正确、OSS 异常包装为 `50000`、非法入参拒绝；`presignGet` 按 `worker-download-via-internal` 选择内网/公网客户端、默认 TTL 取 `presign-expire-minutes`、未配置公网域名时报错清晰；`OssTestDataStorageIT` 因未设置 `OSS_IT_ENABLED` 被跳过 | 真实 OSS 集成测试待 `.env` 填入 OSS 凭证后按上表命令执行；Surefire 已配置包含 `*IT.java` 以便 `-Dtest` 可发现 |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M1-4 新增单测 + 既有测试） | 共 19 个测试通过：`GlobalExceptionHandlerTest` 8 个覆盖 `40000`（字段错误数组、分页 page/size 越界与非数字参数）、`40100`、业务异常自定义消息与 `50000`（响应不含内部细节）；`TraceIdFilterTest` 2 个、`JacksonConfigTest` 1 个（`yyyy-MM-dd HH:mm:ss`）、`WebConfigTest` 1 个（移除 XML 转换器）；其余 7 个为 M1-3 迁移与初始管理员测试 | 接口响应默认因 swagger 间接引入 `jackson-dataformat-xml` 会协商成 XML，已用 `WebConfig` 移除 XML 转换器统一 JSON |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（Testcontainers `mysql:8.4`） | `SchemaMigrationIntegrationTest`（4 个）与 `AdminAccountInitializerIntegrationTest`（3 个）共 7 个测试全部通过：V1～V4 从零迁移成功，6 张表字段顺序/关键类型/索引与 [../database/schema.md](../database/schema.md) 一致；初始管理员 BCrypt 入库、`password_reset_required=1`、`ADMIN_INIT` 审计落库、重复启动幂等、未设置密码时生成高熵随机密码并在日志仅打印一次 | 本机默认 `java` 为 17，需设置 `JAVA_HOME` 指向 JDK 21 再运行 Maven；另以 `.env` 环境变量启动 `oj-server` 连接 `docker-compose.dev.yml` 的 MySQL 验证通过（V1～V4 迁移、admin 与 ADMIN_INIT 审计落库） |
 | 2026-12-27 | macOS arm64 + Docker Desktop 29.9.3（Compose 5.8.0） | `docker compose -f docker-compose.dev.yml up -d` 后检查 `docker compose ps`；`docker build -t oj-judge-runtime:1.0.0 docker/judge-runtime` 并在容器内实测三语言编译运行 | MySQL 8.4.13、Redis 7.4（AOF，`PONG`）、RabbitMQ 3.13-management（管理页 HTTP 200）均 healthy；镜像内 g++ 13.3.0 / javac 21.0.13.1 / Python 3.12.3 编译运行样例输出正确，`judge` 用户 UID/GID 10001 已创建 | 本机为 macOS arm64，`linux/amd64` 模拟构建因 QEMU 下 apt 安装超时（DeadlineExceeded）未完成；原生 Linux x86_64 构建与实测留待 M4-7 |

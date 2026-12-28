@@ -17,3 +17,12 @@ server:
 logging:
   pattern:
     level: "%5p [%X{traceId:-}]"
+
+app:
+  oss:
+    region: ${OSS_REGION:}
+    bucket: ${OSS_BUCKET:}
+    use-internal-endpoint: ${OSS_USE_INTERNAL_ENDPOINT:false}
+    public-custom-domain: ${OSS_PUBLIC_CUSTOM_DOMAIN:}
+    presign-expire-minutes: ${OSS_PRESIGN_EXPIRE_MINUTES:10}
+    worker-download-via-internal: ${OSS_WORKER_DOWNLOAD_VIA_INTERNAL:false}
