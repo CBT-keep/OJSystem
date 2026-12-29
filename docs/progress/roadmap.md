@@ -6,7 +6,7 @@
 
 ## 当前下一步
 
-进入 **M2 登录链路与最小用户管理**：M1-1～M1-5 已完成；M2-1（Spring Security 6 配置 + JWT 过滤器 + `@PreAuthorize`）进行中，基础链路已实现，待补安全单测/切片测试并实跑验证。
+进入 **M2-2 登录接口**：M2-1 已完成（安全配置、HS256 JWT 签发/校验、按 `sub` 查库校验状态与最新角色、`@PreAuthorize` 与 `40300` 映射，15 个安全测试通过）；下一步实现 `POST /api/auth/login`（Redis 双限流、BCrypt、Refresh Cookie 下发）。
 
 ## M0 首期文档与规范（里程碑状态：DONE）
 
@@ -30,7 +30,7 @@
 
 | 编号 | 任务 | 状态 | 验收标准/产出 |
 |---|---|---|---|
-| M2-1 | Spring Security 6 配置、`JWT_SECRET` HS256 签发/校验过滤器（每次查库校验用户状态与最新角色）、`@PreAuthorize` | DOING | 满足 [../api/conventions.md](../api/conventions.md) 第 4、5 节；已实现 `SecurityConfig`、`JwtUtils`（HS256，claims 为 iss/sub/sid/jti/iat/exp）、`JwtAuthenticationFilter`（按 `sub` 查库校验状态与最新角色，禁用/不存在返回 `40102`）、`UserAuthLookupPort`/`LoginUser`/`UserMapper` 与 `oj-common` 枚举；待补 `JwtUtilsTest` 与过滤器/鉴权切片测试并实跑验证 |
+| M2-1 | Spring Security 6 配置、`JWT_SECRET` HS256 签发/校验过滤器（每次查库校验用户状态与最新角色）、`@PreAuthorize` | DONE | 满足 [../api/conventions.md](../api/conventions.md) 第 4、5 节；`SecurityConfig`、`JwtUtils`（HS256，claims 为 iss/sub/sid/jti/iat/exp）、`JwtAuthenticationFilter`（按 `sub` 查库校验状态与最新角色，禁用/不存在返回 `40102`）、`GlobalExceptionHandler` 方法级鉴权拒绝返回 `40300`；`JwtUtilsTest` 6 个 + `SecurityFilterTest` 9 个通过（2026-12-29，`oj-server` 共 41 个测试 40 通过 1 跳过），详见 [../testing/acceptance.md](../testing/acceptance.md) |
 | M2-2 | 登录接口（IP/账号 Redis 双限流、BCrypt、防时间侧信道）与 Refresh Cookie 下发 | TODO | `auth.md` 第 1 节；用例 U01、U02 通过 |
 | M2-3 | Refresh Token Redis 家族模型、轮换与重放吊销、登出、强制改密拦截与改密接口、`GET /api/auth/me` | TODO | 用例 U03、U04 通过 |
 | M2-4 | 管理员用户管理接口（分页查、单个建号、CSV 导入、启停、改角色、重置密码）与 `audit_log` 落库 | TODO | 用例 U05、U06、U07 通过；`users.md` 契约一致 |

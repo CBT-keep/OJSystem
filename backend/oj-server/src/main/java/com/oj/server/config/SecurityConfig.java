@@ -37,7 +37,6 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_PATHS = {
         "/api/auth/login",
-        "/api/auth/register",
         "/api/auth/refresh",
         "/error",
         "/v3/api-docs/**",
@@ -55,7 +54,7 @@ public class SecurityConfig {
                 new JwtAuthenticationFilter(jwtUtils, userAuthLookupPort, objectMapper);
 
         http
-                // 关闭 CSRF(前后段分离+JWT，无cookie，不需要csrf)
+                // 关闭 CSRF：无状态 Bearer 无 CSRF 风险；Refresh Cookie 由 X-Requested-With 自定义头 + SameSite=Lax 防护
                 .csrf(csrf -> csrf.disable())
 
                 // 无状态会话

@@ -1,6 +1,6 @@
 # 测试策略与验收清单
 
-- 当前执行情况：M1-3 数据库迁移与初始管理员种子、M1-4 统一响应与异常处理单测、M1-5 OSS 存储适配 Mock 单测已执行通过（2026-12-27）；真实 OSS 集成测试 `OssTestDataStorageIT` 已提供但默认跳过（待配置真实凭证）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
+- 当前执行情况：M1-3 数据库迁移与初始管理员种子、M1-4 统一响应与异常处理单测、M1-5 OSS 存储适配 Mock 单测、M2-1 JWT 工具与安全过滤器测试已执行通过（2026-12-29）；真实 OSS 集成测试 `OssTestDataStorageIT` 已提供但默认跳过（待配置真实凭证）；其余业务用例尚未执行（结果统一标 `未执行`，跑通后更新并记录日期与命令）
 - 关联文档：[requirements/phase-1.md](../requirements/phase-1.md)、各模块 API 契约（[conventions.md](../api/conventions.md)、[auth.md](../api/auth.md)、[users.md](../api/users.md)、[problems.md](../api/problems.md)、[testdata.md](../api/testdata.md)、[submissions.md](../api/submissions.md)）
 
 ## 1. 测试分层与环境约定
@@ -54,6 +54,7 @@
 
 | 日期 | 执行环境 | 命令/范围 | 结果摘要 | 备注 |
 |---|---|---|---|---|
+| 2026-12-29 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M2-1 安全链路 + 既有测试） | 共 45 个测试：44 通过、1 跳过（`OssTestDataStorageIT`）。`JwtUtilsTest` 6 个：claims 含 `iss/sub/sid/jti/iat/exp` 且无 `username/role`、header 固定 HS256、换密钥/篡改/过期/错误 issuer 拒绝、不足 32 字节 secret 构造失败；`SecurityFilterTest` 9 个：无 Token/坏 Token 返回 `40100`、禁用或查无此人返回 `40102`、有效用户访问受保护接口 200、非管理员访问 `@PreAuthorize("hasRole('ADMIN')")` 返回 `40300`、角色变更立即生效、公开路径免 Token；`SchemaMigrationIntegrationTest` 4 个与 `AdminAccountInitializerIntegrationTest` 3 个在补充测试密钥后通过 | 测试暴露并修复：`GlobalExceptionHandler` 兜底 `Exception` 会截住方法级鉴权 `AccessDeniedException` 导致返回 50000，已显式处理为 `40300`；两个 `@SpringBootTest` 补 `app.jwt.secret` 测试属性 |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M1-5 OSS 存储适配） | 共 26 个测试：25 通过、1 跳过。`OssTestDataStorageTest` 6 个通过：`put` 走内网客户端且 bucket/key/contentType/contentLength 正确、OSS 异常包装为 `50000`、非法入参拒绝；`presignGet` 按 `worker-download-via-internal` 选择内网/公网客户端、默认 TTL 取 `presign-expire-minutes`、未配置公网域名时报错清晰；`OssTestDataStorageIT` 因未设置 `OSS_IT_ENABLED` 被跳过 | 真实 OSS 集成测试待 `.env` 填入 OSS 凭证后按上表命令执行；Surefire 已配置包含 `*IT.java` 以便 `-Dtest` 可发现 |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（M1-4 新增单测 + 既有测试） | 共 19 个测试通过：`GlobalExceptionHandlerTest` 8 个覆盖 `40000`（字段错误数组、分页 page/size 越界与非数字参数）、`40100`、业务异常自定义消息与 `50000`（响应不含内部细节）；`TraceIdFilterTest` 2 个、`JacksonConfigTest` 1 个（`yyyy-MM-dd HH:mm:ss`）、`WebConfigTest` 1 个（移除 XML 转换器）；其余 7 个为 M1-3 迁移与初始管理员测试 | 接口响应默认因 swagger 间接引入 `jackson-dataformat-xml` 会协商成 XML，已用 `WebConfig` 移除 XML 转换器统一 JSON |
 | 2026-12-27 | macOS arm64 + JDK 21 + Docker Desktop 29.9.3 | `./mvnw -pl oj-server -am test`（Testcontainers `mysql:8.4`） | `SchemaMigrationIntegrationTest`（4 个）与 `AdminAccountInitializerIntegrationTest`（3 个）共 7 个测试全部通过：V1～V4 从零迁移成功，6 张表字段顺序/关键类型/索引与 [../database/schema.md](../database/schema.md) 一致；初始管理员 BCrypt 入库、`password_reset_required=1`、`ADMIN_INIT` 审计落库、重复启动幂等、未设置密码时生成高熵随机密码并在日志仅打印一次 | 本机默认 `java` 为 17，需设置 `JAVA_HOME` 指向 JDK 21 再运行 Maven；另以 `.env` 环境变量启动 `oj-server` 连接 `docker-compose.dev.yml` 的 MySQL 验证通过（V1～V4 迁移、admin 与 ADMIN_INIT 审计落库） |
