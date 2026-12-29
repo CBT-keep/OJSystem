@@ -30,10 +30,26 @@
 		<mybatis-plus.version>3.5.19</mybatis-plus.version>
 		<springdoc.version>2.10.3</springdoc.version>
 		<aliyun-oss-v2.version>0.6.2</aliyun-oss-v2.version>
+		<jjwt.version>0.13.0</jjwt.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
 			<dependency>
 				<groupId>com.oj</groupId>
 				<artifactId>oj-common</artifactId>

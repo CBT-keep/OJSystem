@@ -26,3 +26,7 @@ app:
     public-custom-domain: ${OSS_PUBLIC_CUSTOM_DOMAIN:}
     presign-expire-minutes: ${OSS_PRESIGN_EXPIRE_MINUTES:10}
     worker-download-via-internal: ${OSS_WORKER_DOWNLOAD_VIA_INTERNAL:false}
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: oj-server
+    access-token-ttl: 30m

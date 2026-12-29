@@ -46,6 +46,7 @@ class AdminAccountInitializerIntegrationTest {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("INITIAL_ADMIN_USERNAME", () -> "admin");
         registry.add("INITIAL_ADMIN_PASSWORD", () -> INITIAL_PASSWORD);
+        registry.add("app.jwt.secret", () -> "0123456789abcdef0123456789abcdef");
     }
 
     @Autowired

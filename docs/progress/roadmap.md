@@ -6,7 +6,7 @@
 
 ## 当前下一步
 
-进入 **M1 工程初始化**：M1-1～M1-5 已完成（多模块骨架、本地中间件、Flyway 迁移与初始管理员、统一响应/错误码/异常/分页/Jackson/TraceId/OpenAPI、OSS 存储适配）；下一步进入 M2 登录链路与最小用户管理（M2-1）。
+进入 **M2 登录链路与最小用户管理**：M1-1～M1-5 已完成；M2-1（Spring Security 6 配置 + JWT 过滤器 + `@PreAuthorize`）进行中，基础链路已实现，待补安全单测/切片测试并实跑验证。
 
 ## M0 首期文档与规范（里程碑状态：DONE）
 
@@ -16,7 +16,7 @@
 | M0-2 | 生成 `docs/` 全套首期需求/架构/沙箱/表设计/API/测试/进度/ADR 文档 | DONE | `docs/INDEX.md` 已索引全部子文档（含 `CHANGELOG.md`），通过 `check_docs.py` |
 | M0-3 | 确认首期范围（纯后端 + 6 项补充范围全纳入） | DONE | 2026-12-24 评审确认，见 ADR-0001 |
 
-## M1 工程初始化与环境（里程碑状态：DOING）
+## M1 工程初始化与环境（里程碑状态：DONE）
 
 | 编号 | 任务 | 状态 | 验收标准/产出 |
 |---|---|---|---|
@@ -26,11 +26,11 @@
 | M1-4 | 实现统一 `ApiResponse`、错误码枚举、`GlobalExceptionHandler`、分页封装、Jackson 时间格式、`traceId` MDC 拦截器、springdoc-openapi | DONE | `common` 下 `ApiResponse`/`ErrorCode`/`BizException`/`GlobalExceptionHandler`/`PageQuery`/`PageResult`/`TraceIdFilter` 与 `config` 下 `JacksonConfig`/`OpenApiConfig`/`WebConfig`（移除 XML 转换器，接口统一 JSON）；`40000`/`40100`/`50000`、分页校验、TraceId、时间格式单测通过，`oj-server` 共 19 个测试通过（2026-12-27），详见 [../testing/acceptance.md](../testing/acceptance.md) |
 | M1-5 | 实现 `TestDataStorage` 接口与 `OssTestDataStorage`（`OSSClient` 单例、内外网双客户端 `presign`） | DONE | `storage` 下 `TestDataStorage` 与 `OssTestDataStorage`、`config` 下 `OssProperties`/`OssConfig`（`internalOssClient` 与按自定义域名条件创建的 `publicPresignClient`，`region` 为空时不装配）；Mock 单测 6 个通过（2026-12-27），覆盖上传参数、失败包装 50000、内网/公网预签名客户端选择、默认 TTL 与缺失公网配置报错；真实 OSS 集成测试 `OssTestDataStorageIT` 已提供并默认跳过，待配置真实凭证后实跑 |
 
-## M2 登录链路与最小用户管理（里程碑状态：TODO）
+## M2 登录链路与最小用户管理（里程碑状态：DOING）
 
 | 编号 | 任务 | 状态 | 验收标准/产出 |
 |---|---|---|---|
-| M2-1 | Spring Security 6 配置、`JWT_SECRET` HS256 签发/校验过滤器（每次查库校验用户状态与最新角色）、`@PreAuthorize` | TODO | 满足 [../api/conventions.md](../api/conventions.md) 第 4、5 节 |
+| M2-1 | Spring Security 6 配置、`JWT_SECRET` HS256 签发/校验过滤器（每次查库校验用户状态与最新角色）、`@PreAuthorize` | DOING | 满足 [../api/conventions.md](../api/conventions.md) 第 4、5 节；已实现 `SecurityConfig`、`JwtUtils`（HS256，claims 为 iss/sub/sid/jti/iat/exp）、`JwtAuthenticationFilter`（按 `sub` 查库校验状态与最新角色，禁用/不存在返回 `40102`）、`UserAuthLookupPort`/`LoginUser`/`UserMapper` 与 `oj-common` 枚举；待补 `JwtUtilsTest` 与过滤器/鉴权切片测试并实跑验证 |
 | M2-2 | 登录接口（IP/账号 Redis 双限流、BCrypt、防时间侧信道）与 Refresh Cookie 下发 | TODO | `auth.md` 第 1 节；用例 U01、U02 通过 |
 | M2-3 | Refresh Token Redis 家族模型、轮换与重放吊销、登出、强制改密拦截与改密接口、`GET /api/auth/me` | TODO | 用例 U03、U04 通过 |
 | M2-4 | 管理员用户管理接口（分页查、单个建号、CSV 导入、启停、改角色、重置密码）与 `audit_log` 落库 | TODO | 用例 U05、U06、U07 通过；`users.md` 契约一致 |

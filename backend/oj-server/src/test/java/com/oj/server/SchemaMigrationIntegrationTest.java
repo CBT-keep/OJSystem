@@ -35,6 +35,7 @@ class SchemaMigrationIntegrationTest {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("INITIAL_ADMIN_USERNAME", () -> "admin");
         registry.add("INITIAL_ADMIN_PASSWORD", () -> "Test#Init123");
+        registry.add("app.jwt.secret", () -> "0123456789abcdef0123456789abcdef");
     }
 
     @Autowired
